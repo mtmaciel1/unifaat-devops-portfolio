@@ -1,0 +1,17 @@
+{
+  "name": "technova-e2e",
+  "version": "1.0.0",
+  "description": "Testes end-to-end: technova-api -> technova-notifications",
+  "private": true,
+  "scripts": {
+    "test:e2e": "jest tests/ --runInBand"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 15000
+  },
+  "devDependencies": {
+    "axios": "^1.22.0",
+    "jest": "^30.5.2"
+  }
+}
