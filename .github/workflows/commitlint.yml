@@ -21,7 +21,7 @@ jobs:
       - name: Validar commits do PR
         uses: wagoid/commitlint-github-action@v6
         with:
-          configFile: commitlint.config.js
+          configFile: commitlint.config.mjs
 
       - name: Validar título do PR
         env:
