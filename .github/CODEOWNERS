@@ -1,0 +1,15 @@
+# Infraestrutura
+/terraform/              @mtmaciel1
+/.github/workflows/      @mtmaciel1
+/chaos-experiments/      @mtmaciel1
+/e2e/                    @mtmaciel1
+
+# Backend
+/technova-api/           @mtmaciel1
+/technova-notifications/ @mtmaciel1
+
+# Agente DevOps
+/bedrock-agent/          @mtmaciel1
+
+# Docs
+*.md                     @mtmaciel1

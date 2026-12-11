@@ -1,0 +1,166 @@
+openapi: 3.0.0
+info:
+  title: DevOps Guardian — TechNova
+  version: 1.0.0
+  description: Action groups do agente DevOps (Bedrock) da TechNova
+
+paths:
+  /analyze-pr:
+    post:
+      operationId: analyzePr
+      summary: Analisa o diff de um Pull Request e retorna findings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [diff]
+              properties:
+                prNumber:
+                  type: string
+                  description: Número do PR
+                repoName:
+                  type: string
+                  description: Repositório no formato dono/nome
+                prTitle:
+                  type: string
+                  description: Título do PR (verificado contra conventional commits)
+                diff:
+                  type: string
+                  description: Diff do PR (truncado em 50KB)
+      responses:
+        '200':
+          description: Resultado da análise
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary:
+                    type: string
+                  riskLevel:
+                    type: string
+                    enum: [low, high]
+                  recommendation:
+                    type: string
+                    enum: [approve, request_changes]
+                  findings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                        severity:
+                          type: string
+                          enum: [info, warning, error]
+                        message:
+                          type: string
+                        suggestion:
+                          type: string
+
+  /detect-drift:
+    post:
+      operationId: detectDrift
+      summary: Compara a infraestrutura real com a declarada no Terraform
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [terraformDir]
+              properties:
+                terraformDir:
+                  type: string
+                  description: "Diretório do Terraform, por exemplo terraform/notifications"
+                environment:
+                  type: string
+                  description: Ambiente (staging/production)
+      responses:
+        '200':
+          description: Relatório de drift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hasDrift:
+                    type: boolean
+                  driftedResources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        resourceType:
+                          type: string
+                        resourceName:
+                          type: string
+                        attribute:
+                          type: string
+                        expected:
+                          type: string
+                        actual:
+                          type: string
+                  remediationSteps:
+                    type: array
+                    items:
+                      type: string
+
+  /generate-runbook:
+    post:
+      operationId: generateRunbook
+      summary: Gera um runbook para um cenário de incidente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scenario]
+              properties:
+                scenario:
+                  type: string
+                  description: Descrição do incidente
+                severity:
+                  type: string
+                  description: low, medium, high ou critical
+                affectedServices:
+                  type: string
+                  description: Serviços afetados, separados por vírgula
+      responses:
+        '200':
+          description: Runbook gerado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  severity:
+                    type: string
+                  estimatedTime:
+                    type: string
+                  generatedAt:
+                    type: string
+                  steps:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        order:
+                          type: integer
+                        action:
+                          type: string
+                        command:
+                          type: string
+                        expectedResult:
+                          type: string
+                        rollback:
+                          type: string
+                  prevention:
+                    type: array
+                    items:
+                      type: string
