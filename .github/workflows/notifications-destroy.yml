@@ -1,0 +1,46 @@
+name: Destroy — technova-notifications
+
+# Rodar manualmente ao final (Actions → Destroy → Run workflow) para apagar as EC2 e os SGs
+on:
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+
+jobs:
+  destroy:
+    name: Terraform Destroy (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [staging, production]
+    defaults:
+      run:
+        working-directory: ./terraform/notifications
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar credenciais AWS (Learner Lab)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Terraform Destroy
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${TF_STATE_BUCKET}" \
+            -backend-config="key=notifications/${{ matrix.environment }}.tfstate" \
+            -backend-config="region=${AWS_REGION}"
+          terraform destroy -auto-approve -input=false \
+            -var="environment=${{ matrix.environment }}" \
+            -var="docker_image=destroy"
